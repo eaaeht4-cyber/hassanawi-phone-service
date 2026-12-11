@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10243a">
+<link rel="manifest" href="manifest.webmanifest">
+<title>HASSANAWI | إدارة الصيانة</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div><div class="brand">HASSANAWI</div><small>نظام إدارة صيانة الهواتف</small></div>
+  <div class="top-actions"><span id="roleBadge" class="pill">وضع تجريبي</span><button id="logoutBtn" class="ghost">خروج</button></div>
+</header>
+
+<main>
+<section id="loginView" class="panel login">
+  <div class="eyebrow">SERVICE MANAGEMENT SYSTEM</div>
+  <h1>تسجيل الدخول</h1>
+  <p class="muted">نسخة تشغيل أولية — اختر الدور لتجربة الواجهات.</p>
+  <label>الدخول بصفة</label>
+  <select id="loginRole"><option value="admin">مدير النظام</option><option value="employee">موظف الصيانة</option></select>
+  <button id="loginBtn" class="primary wide">دخول إلى النظام</button>
+  <p class="hint">تنبيه: تسجيل الدخول هنا تجريبي محلي، وليس حساباً آمناً متعدد الأجهزة.</p>
+</section>
+
+<section id="appView" hidden>
+  <section class="stats">
+    <article class="stat"><span>إجمالي الأجهزة</span><b id="statAll">0</b></article>
+    <article class="stat"><span>قيد الصيانة</span><b id="statOpen">0</b></article>
+    <article class="stat"><span>جاهزة</span><b id="statReady">0</b></article>
+    <article class="stat admin-only"><span>أرباح مسجلة</span><b id="statProfit">0 د.ع</b></article>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="new">استلام جهاز</button>
+    <button class="tab" data-tab="list">سجل الصيانة</button>
+    <button class="tab" data-tab="reports">التقارير</button>
+    <button class="tab admin-only" data-tab="backup">النسخ الاحتياطي</button>
+  </nav>
+
+  <section id="tab-new" class="panel tab-panel">
+    <div class="section-head"><div><div class="eyebrow">NEW SERVICE ORDER</div><h2>استلام جهاز جديد</h2></div><span class="pill" id="nextReceipt">وصل جديد</span></div>
+    <form id="deviceForm">
+      <div class="form-grid">
+        <label>اسم الزبون *<input name="customer" required autocomplete="name"></label>
+        <label>نوع الهاتف *<input name="device" required placeholder="Samsung A54"></label>
+        <label>رقم الهاتف الأول *<input name="phone1" required inputmode="tel" placeholder="07xxxxxxxxx"></label>
+        <label>رقم الهاتف الثاني<input name="phone2" inputmode="tel"></label>
+        <label>تاريخ الاستلام<input name="received" type="date" required></label>
+        <label>موعد التسليم المتوقع<input name="due" type="date"></label>
+        <label class="span2">وصف العطل *<textarea name="fault" required rows="3"></textarea></label>
+        <label>اسم المستلم<input name="receiver" placeholder="اسم الموظف"></label>
+        <label>الضمان<input name="warranty" placeholder="مثلاً 30 يوماً"></label>
+        <label>مصدر قطع الغيار<input name="supplier" placeholder="اسم المجهز / المحل"></label>
+        <label>حالة الجهاز<select name="status"><option>قيد الفحص</option><option>قيد الصيانة</option><option>بانتظار قطع الغيار</option><option>جاهز</option></select></label>
+        <label>سعر الإصلاح (د.ع)<input name="price" type="number" min="0" step="250" required></label>
+        <label>الدفعة المقدمة (د.ع)<input name="paid" type="number" min="0" step="250" value="0"></label>
+        <label class="admin-only">سعر التكلفة (د.ع)<input name="cost" type="number" min="0" step="250" value="0"></label>
+        <label class="span2">ملاحظات وحالة الجهاز عند الاستلام<textarea name="notes" rows="2" placeholder="الخدوش، الملحقات، حالة الشاشة..."></textarea></label>
+      </div>
+      <div class="notice">يُفضّل توثيق الخدوش والملحقات الموجودة قبل استلام الجهاز.</div>
+      <button class="primary wide" type="submit">حفظ وإنشاء وصل</button>
+    </form>
+  </section>
+
+  <section id="tab-list" class="panel tab-panel" hidden>
+    <div class="section-head"><div><div class="eyebrow">SERVICE ORDERS</div><h2>سجل الصيانة</h2></div><span class="pill" id="recordCount">0 سجل</span></div>
+    <input id="searchBox" class="search" placeholder="بحث برقم الوصل أو الاسم أو الهاتف أو نوع الجهاز">
+    <div id="records" class="records"></div>
+  </section>
+
+  <section id="tab-reports" class="panel tab-panel" hidden>
+    <div class="section-head"><div><div class="eyebrow">REPORTS & ANALYTICS</div><h2>التقارير</h2></div></div>
+    <div class="report-controls"><select id="reportPeriod"><option value="day">اليوم</option><option value="week">آخر 7 أيام</option><option value="month">هذا الشهر</option><option value="all">كل المدة</option></select><button id="exportCsv" class="secondary">تصدير CSV</button></div>
+    <div class="report-grid">
+      <article class="stat"><span>عدد الوصولات</span><b id="rCount">0</b></article>
+      <article class="stat"><span>إجمالي قيمة الإصلاح</span><b id="rRevenue">0</b></article>
+      <article class="stat"><span>المبالغ المقبوضة</span><b id="rPaid">0</b></article>
+      <article class="stat"><span>المبالغ المتبقية</span><b id="rDue">0</b></article>
+      <article class="stat admin-only"><span>التكاليف</span><b id="rCost">0</b></article>
+      <article class="stat admin-only"><span>الربح التقديري</span><b id="rProfit">0</b></article>
+    </div>
+    <p class="hint">التقرير التجريبي يعتمد تاريخ الاستلام. الربح التقديري = قيمة الإصلاح − التكلفة، وليس بديلاً عن المحاسبة النهائية.</p>
+  </section>
+
+  <section id="tab-backup" class="panel tab-panel" hidden>
+    <div class="section-head"><div><div class="eyebrow">DATA SAFETY</div><h2>النسخ الاحتياطي</h2></div></div>
+    <p>احفظ نسخة JSON من بيانات هذا المتصفح أو استعد نسخة سابقة.</p>
+    <button id="backupBtn" class="primary">تنزيل نسخة احتياطية</button>
+    <label class="file-label">استعادة نسخة JSON<input id="restoreFile" type="file" accept="application/json"></label>
+    <div class="notice danger-note">هذه النسخة تحفظ البيانات محلياً في المتصفح. لا تعتبر نسخاً سحابياً ولا تزامن الهاتفين.</div>
+  </section>
+</section>
+</main>
+
+<dialog id="detailDialog">
+  <div class="dialog-head"><h2 id="detailTitle">تفاصيل الوصل</h2><button id="closeDialog" class="ghost">إغلاق</button></div>
+  <div id="detailBody"></div>
+  <div class="dialog-actions">
+    <button id="printReceipt" class="secondary">طباعة A5 / PDF</button>
+    <button id="shareReceipt" class="whatsapp">إرسال صورة الوصل</button>
+  </div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
